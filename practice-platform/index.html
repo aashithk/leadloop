@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Aarpith Speciality Clinic — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,800&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f1; --surface:#ffffff; --surface2:#f4f8f6; --ink:#10201c; --muted:#5b6f69;
+    --line:#d8e2de; --primary:#0b5b4f; --primary-ink:#ffffff; --primary-soft:#dff0ea;
+    --accent:#e4572e; --accent-soft:#fde9e2; --amber:#b7791f; --amber-soft:#fbf0d3;
+    --lime:#5d7d1e; --lime-soft:#e9f2d4; --red:#b42318; --red-soft:#fde8e5;
+    --shadow:0 10px 30px rgba(16,32,28,.08); --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1412; --surface:#13201c; --surface2:#182823; --ink:#eaf2ef; --muted:#9db3ac;
+      --line:#263a34; --primary:#2fae97; --primary-ink:#06231d; --primary-soft:#173a33;
+      --accent:#ff8a66; --accent-soft:#3a241c; --amber:#e3b34e; --amber-soft:#372d15;
+      --lime:#a8c95e; --lime-soft:#27351a; --red:#ff9a8f; --red-soft:#3d1d1a;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;font-size:15.5px;line-height:1.5}
+  h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:40px}
+  input,select,textarea{min-height:42px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+
+  /* ---------- Sidebar ---------- */
+  .side{position:sticky;top:0;height:100vh;padding:22px 16px;display:flex;flex-direction:column;gap:18px;background:var(--surface);border-right:1px solid var(--line)}
+  .brand{display:flex;gap:11px;align-items:center;padding:2px 6px}
+  .brand-mark{width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:var(--primary);display:grid;place-items:center}
+  .brand-mark svg{width:22px;height:22px}
+  .brand b{font-family:"Bricolage Grotesque",sans-serif;font-size:17.5px;display:block;line-height:1.05}
+  .brand span{font-size:12px;color:var(--muted);font-weight:600}
+  nav{display:grid;gap:4px}
+  .nav-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:11px;font-weight:600;color:var(--muted)}
+  .nav-btn svg{width:19px;height:19px;flex:0 0 19px}
+  .nav-btn:hover{background:var(--surface2);color:var(--ink)}
+  .nav-btn.active{background:var(--primary-soft);color:var(--primary)}
+  .nav-btn .tag{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.04em;background:var(--accent);color:#fff;padding:2px 7px;border-radius:99px}
+  @media (prefers-color-scheme:dark){.nav-btn .tag{color:#2a1208}}
+  .side-foot{margin-top:auto;display:grid;gap:12px}
+  .demo-note{background:var(--amber-soft);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.45}
+  .demo-note b{display:block;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  .doc-card{display:flex;gap:10px;align-items:center;padding:4px 6px}
+  .avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-weight:800;font-size:13px}
+  .doc-card b{display:block;font-size:14px;line-height:1.2}
+  .doc-card span{font-size:12px;color:var(--muted)}
+
+  /* ---------- Main ---------- */
+  main{padding:30px clamp(16px,3.5vw,44px) 70px;max-width:1220px;width:100%;margin:0 auto}
+  .view{display:none}
+  .view.active{display:block;animation:rise .35s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.view.active{animation:none}html{scroll-behavior:auto}}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--primary);margin:0 0 8px}
+  h1{font-size:clamp(28px,4vw,42px);font-weight:800}
+  .lede{color:var(--muted);max-width:62ch;margin:10px 0 0;font-size:16px}
+  .head-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+  .clinic-strip{display:flex;flex-wrap:wrap;gap:7px 24px;padding:13px 18px;margin-bottom:14px;font-size:13.5px;color:var(--muted)}
+  .clinic-strip b{color:var(--ink)}
+  .clinic-strip a{color:var(--primary);font-weight:700;text-decoration:none}
+  .clinic-strip a:hover{text-decoration:underline}
+  .slot-group{flex-basis:100%;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 16px;font-weight:700;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+  .btn:hover{border-color:var(--primary);color:var(--primary)}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+  .btn.primary:hover{filter:brightness(1.08);color:var(--primary-ink)}
+  .btn.small{min-height:36px;padding:5px 12px;font-size:13.5px;border-radius:9px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:20px}
+  .card h2{font-size:20px;font-weight:650}
+  .card h3{font-size:16.5px;font-weight:650}
+  .sub{color:var(--muted);font-size:13.5px;margin:4px 0 0}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
+  .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .pill.teal{background:var(--primary-soft);color:var(--primary);border-color:transparent}
+  .pill.amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+  .pill.coral{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+  .pill.lime{background:var(--lime-soft);color:var(--lime);border-color:transparent}
+  .pill.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+
+  /* Overview */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+  .kpi{padding:17px 18px}
+  .kpi .num{font-family:"Bricolage Grotesque",sans-serif;font-size:34px;font-weight:800;line-height:1}
+  .kpi .lbl{font-weight:700;font-size:13.5px;margin-top:6px}
+  .kpi .hint{color:var(--muted);font-size:12.5px}
+  .grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:14px}
+  .queue-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .queue-row:last-child{border-bottom:0;padding-bottom:2px}
+  .token{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:12.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;white-space:nowrap}
+  .queue-row .who{flex:1;min-width:0}
+  .queue-row .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .queue-row .who span{color:var(--muted);font-size:13px}
+  .agent-row{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .agent-row:last-child{border-bottom:0;padding-bottom:2px}
+  .agent-ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+  .agent-ico svg{width:18px;height:18px}
+  .agent-row .txt{flex:1;min-width:0}
+  .agent-row b{font-size:14px;display:block;line-height:1.3}
+  .agent-row span{color:var(--muted);font-size:12.5px}
+  .chart{display:flex;align-items:flex-end;gap:10px;height:130px;margin-top:16px}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+  .bar{width:100%;max-width:44px;border-radius:7px 7px 3px 3px;background:var(--primary-soft);border:1px solid var(--line);position:relative}
+  .bar.today{background:var(--primary);border-color:var(--primary)}
+  .bar-wrap small{color:var(--muted);font-weight:700;font-size:11.5px}
+  .bar-wrap .val{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+  .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .phase{padding:19px;text-align:left;width:100%;background:var(--surface)}
+  .phase:hover{border-color:var(--primary)}
+  .phase .step{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--accent)}
+  .phase h3{margin:7px 0 6px;font-size:18px}
+  .phase p{margin:0;color:var(--muted);font-size:13.5px}
+  .phase .go{margin-top:13px;font-weight:800;color:var(--primary);font-size:13.5px}
+
+  /* Forms */
+  label.f{display:block;font-weight:700;font-size:13.5px;margin:0 0 6px}
+  .field{margin-bottom:16px}
+  input[type=text],input[type=tel],input[type=search],input[type=number],select,textarea{
+    width:100%;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 12px}
+  textarea{resize:vertical;min-height:64px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 14px;font-weight:650;font-size:13.5px;min-height:38px}
+  .chip:hover{border-color:var(--primary)}
+  .chip.sel{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+  .chip:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+  .doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .doc-pick{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:13px 14px;width:100%}
+  .doc-pick b{display:block;font-size:14.5px}
+  .doc-pick span{color:var(--muted);font-size:12.5px;display:block}
+  .doc-pick.sel{border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+  .split{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
+  .summary-line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .summary-line span{color:var(--muted)}
+  .summary-line b{text-align:right}
+  .success{display:none;background:var(--lime-soft);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+  .success.show{display:block}
+  .success h3{font-size:18px;margin-bottom:4px}
+  .success p{margin:0;color:var(--muted)}
+  .success .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px}
+
+  /* Patients */
+  .patient-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:13px 4px;border-radius:0}
+  .patient-row:last-child{border-bottom:0}
+  .patient-row:hover{background:var(--surface2)}
+  .patient-row.sel{background:var(--primary-soft)}
+  .patient-row .who{flex:1;min-width:0}
+  .patient-row .who b{display:block}
+  .patient-row .who span{color:var(--muted);font-size:13px}
+  .vitals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}
+  .vital{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  .vital b{font-family:"IBM Plex Mono",monospace;font-size:16px;display:block}
+  .vital span{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .note-box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:14px}
+  .note-box b{display:block;margin-bottom:3px}
+
+  /* Schedule */
+  .sched-row{display:grid;grid-template-columns:86px 1fr auto auto;gap:13px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .sched-row:last-child{border-bottom:0}
+  .sched-row .time{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px}
+  .sched-row .time span{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+  .sched-row .who b{display:block}
+  .sched-row .who span{color:var(--muted);font-size:13px}
+
+  /* Prescription + billing */
+  .med-row{display:grid;grid-template-columns:1.5fr .8fr 1.1fr .7fr auto;gap:8px;margin-bottom:9px;align-items:center}
+  .med-row .rm{width:40px;padding:0;font-size:17px;line-height:1}
+  .rx-pad{padding:24px;position:relative;overflow:hidden}
+  .rx-pad::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--primary)}
+  .rx-head{display:flex;justify-content:space-between;gap:14px;border-bottom:2px solid var(--line);padding-bottom:13px;margin-bottom:14px;flex-wrap:wrap}
+  .rx-head b{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;display:block}
+  .rx-head span{color:var(--muted);font-size:12.5px;display:block}
+  .rx-sym{font-family:"Bricolage Grotesque",sans-serif;font-size:34px;font-weight:800;color:var(--primary);line-height:1;margin:8px 0 4px}
+  .rx-list{margin:0;padding-left:20px}
+  .rx-list li{margin-bottom:9px}
+  .rx-list small{color:var(--muted);display:block}
+  .rx-sign{margin-top:26px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;color:var(--muted);font-size:12.5px}
+  .rx-sign .sig{font-family:"Bricolage Grotesque",sans-serif;font-size:21px;color:var(--ink);border-bottom:1px solid var(--line);padding:0 8px 2px}
+  .bill-row{display:grid;grid-template-columns:1fr auto auto;gap:13px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .bill-row .qty{display:flex;align-items:center;gap:7px}
+  .bill-row .qty button{width:36px;min-height:36px;padding:0;border-radius:9px}
+  .bill-row .amt{font-family:"IBM Plex Mono",monospace;font-weight:600;min-width:82px;text-align:right}
+  .bill-row small{color:var(--muted);display:block}
+  .total-line{display:flex;justify-content:space-between;padding:8px 0;font-size:14.5px}
+  .total-line.grand{font-size:19px;font-weight:800;border-top:2px solid var(--line);margin-top:6px;padding-top:13px}
+  .stamp{display:none;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:.06em;color:var(--lime);border:2.5px solid var(--lime);border-radius:9px;padding:3px 12px;transform:rotate(-4deg)}
+  .stamp.show{display:inline-block}
+
+  /* AI front desk */
+  .chat{display:flex;flex-direction:column;height:560px;max-height:72vh}
+  .chat-log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:11px}
+  .msg{max-width:82%;padding:11px 14px;border-radius:15px;font-size:14.5px;line-height:1.5;white-space:pre-wrap}
+  .msg.bot{background:var(--surface2);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+  .msg.me{background:var(--primary);color:var(--primary-ink);border-bottom-right-radius:5px;align-self:flex-end}
+  .msg.alert{background:var(--red-soft);border:1px solid var(--red);color:var(--ink)}
+  .msg .act{margin-top:10px}
+  .typing{display:inline-flex;gap:4px;padding:13px 15px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+  .chat-form{display:flex;gap:9px;padding:13px;border-top:1px solid var(--line)}
+  .chat-form input{flex:1}
+  .guard{margin:0;padding-left:19px;color:var(--muted);font-size:13.5px}
+  .guard li{margin-bottom:7px}
+  .triage-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .triage-line span{color:var(--muted)}
+  .triage-line b{text-align:right}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:12px 19px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transition:.3s;z-index:50;max-width:90vw;text-align:center}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .foot-note{color:var(--muted);font-size:12.5px;margin-top:26px;max-width:70ch}
+
+  @media (max-width:980px){
+    .grid-2,.split{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr 1fr}
+    .phases{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr}
+    .side{position:static;height:auto;padding:14px 14px 10px;border-right:0;border-bottom:1px solid var(--line)}
+    nav{display:flex;flex-wrap:wrap;gap:6px}
+    .nav-btn{width:auto;padding:8px 12px;border:1px solid var(--line);border-radius:99px;font-size:13.5px}
+    .nav-btn svg{display:none}
+    .nav-btn .tag{margin-left:2px}
+    .side-foot{display:none}
+    main{padding:20px 14px 56px}
+    .doc-grid{grid-template-columns:1fr}
+    .vitals{grid-template-columns:1fr 1fr}
+    .sched-row{grid-template-columns:70px 1fr;grid-template-rows:auto auto}
+    .sched-row .pill{grid-column:2;justify-self:start}
+    .sched-row .btn{grid-column:2;justify-self:start}
+    .med-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+    .med-row .rm{grid-column:2;justify-self:end}
+    .msg{max-width:92%}
+    .chat{height:520px}
+  }
+  @media print{
+    .side,.toast,.chat-form{display:none}
+    .app{grid-template-columns:1fr}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.5 15.4c1.6.7 2.6 2.2 3 4.6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 2.5 20h19z" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.5h.01" stroke-width="2.6"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
+      </div>
+      <div><b>Aarpith Speciality Clinic</b><span>Orthopaedics · Jayanagar</span></div>
+    </div>
+    <nav id="nav" aria-label="Prototype sections">
+      <button class="nav-btn active" data-view="overview"><svg><use href="#i-home"/></svg>Overview</button>
+      <button class="nav-btn" data-view="book"><svg><use href="#i-cal"/></svg>Book a visit</button>
+      <button class="nav-btn" data-view="patients"><svg><use href="#i-users"/></svg>Patients</button>
+      <button class="nav-btn" data-view="schedule"><svg><use href="#i-clock"/></svg>Schedule</button>
+      <button class="nav-btn" data-view="rx"><svg><use href="#i-file"/></svg>Prescription</button>
+      <button class="nav-btn" data-view="billing"><svg><use href="#i-card"/></svg>Billing</button>
+      <button class="nav-btn" data-view="ai"><svg><use href="#i-chat"/></svg>AI front desk<span class="tag">NEW</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="demo-note"><b>Demo</b>Fictional patients. Nothing is saved.</div>
+      <div class="doc-card">
+        <div class="avatar" aria-hidden="true">AK</div>
+        <div><b>Dr. Aarpith Kamath</b><span>M.S. Orthopaedic Surgeon</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view active" id="view-overview">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow" id="todayLine">Today</p>
+          <h1>Today at the clinic</h1>
+          <p class="lede">Bookings, patients, prescriptions, billing — plus an AI front desk.</p>
+        </div>
+        <button class="btn primary" data-goto="book">+ New appointment</button>
+      </div>
+
+      <div class="card clinic-strip">
+        <span><b>Jayanagar, Bengaluru</b> · 203, 2nd Floor, Lucky Paradise, Opp ICICI Bank, 8th F Main Rd, 22nd Cross Rd, 3rd Block, 560011</span>
+        <span><b>Mon–Sat</b> 10am–12pm · 5–9pm · Sun closed</span>
+        <span><a href="tel:08880044488">088800 44488</a> · <a href="https://maps.app.goo.gl/FPwBunMKaGqwzUUL8" target="_blank" rel="noopener">Directions</a></span>
+      </div>
+
+      <div class="kpis">
+        <div class="card kpi"><div class="num" id="kpiAppts">–</div><div class="lbl">Appointments today</div><div class="hint" id="kpiApptsHint"></div></div>
+        <div class="card kpi"><div class="num" id="kpiWaiting">–</div><div class="lbl">In the waiting room</div><div class="hint">Checked in</div></div>
+        <div class="card kpi"><div class="num" id="kpiFollow">2</div><div class="lbl">Follow-ups due</div><div class="hint">Drafts ready to approve</div></div>
+        <div class="card kpi"><div class="num" id="kpiMoney">₹1,800</div><div class="lbl">Collected today</div><div class="hint">UPI · card · cash</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-pad">
+          <h2>Today's queue</h2>
+          <p class="sub">Live from the schedule.</p>
+          <div id="queueList" style="margin-top:8px"></div>
+          <button class="btn small" data-goto="schedule" style="margin-top:14px">Open full schedule →</button>
+        </div>
+        <div class="card card-pad">
+          <h2>AI front desk</h2>
+          <p class="sub">Waiting for your approval.</p>
+          <div id="agentList" style="margin-top:6px"></div>
+          <button class="btn small" data-goto="ai" style="margin-top:14px">Try the AI front desk →</button>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:14px">
+        <h2>Appointments this week</h2>
+        <p class="sub">Mon–Sat · Sunday closed.</p>
+        <div class="chart" id="weekChart" role="img" aria-label="Bar chart of appointments per day this week"></div>
+      </div>
+
+      <div class="phases">
+        <button class="card phase" data-goto="book">
+          <span class="step">PHASE 1 · WEEKS 1–2</span>
+          <h3>Website + booking</h3>
+          <p>Patients pick a slot, get a token + reminder.</p>
+          <div class="go">Try booking →</div>
+        </button>
+        <button class="card phase" data-goto="patients">
+          <span class="step">PHASE 2 · WEEKS 3–6</span>
+          <h3>Practice core</h3>
+          <p>Records, schedule, prescriptions, billing — one place.</p>
+          <div class="go">See patient records →</div>
+        </button>
+        <button class="card phase" data-goto="ai">
+          <span class="step">PHASE 3 · THE WEDGE</span>
+          <h3>Agentic layer</h3>
+          <p>AI books, triages, chases follow-ups. Urgent → human.</p>
+          <div class="go">Chat with it →</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= BOOK ================= -->
+    <section class="view" id="view-book">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">Patient-facing</p>
+          <h1>Book a visit</h1>
+          <p class="lede">What patients see. Bookings land in today's queue.</p>
+        </div>
+      </div>
+
+      <div class="success" id="bookSuccess" role="status"></div>
+
+      <div class="split">
+        <div class="card card-pad">
+          <div class="field">
+            <label class="f" for="visitSelect">Visit type</label>
+            <select id="visitSelect"></select>
+          </div>
+          <div class="field">
+            <span class="f">Doctor</span>
+            <div class="doc-pick sel"><b>Dr. Aarpith Kamath</b><span>M.S. Orthopaedic Surgeon · ₹600</span></div>
+          </div>
+          <div class="field">
+            <span class="f">Day</span>
+            <div class="chips" id="dayChips"></div>
+          </div>
+          <div class="field">
+            <span class="f">Time slot</span>
+            <div class="chips" id="slotChips"></div>
+          </div>
+          <div class="field">
+            <label class="f" for="bkName">Patient name</label>
+            <input type="text" id="bkName" value="Priya Nair" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="f" for="bkPhone">Mobile (for reminder &amp; token)</label>
+            <input type="tel" id="bkPhone" value="98765 43210" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="f" for="bkReason">Reason for visit</label>
+            <input type="text" id="bkReason" value="Knee pain since last week" autocomplete="off">
+          </div>
+          <button class="btn primary" id="confirmBook" style="width:100%">Confirm booking</button>
+        </div>
+
+        <div class="card card-pad">
+          <h2>Booking summary</h2>
+          
+          <div style="margin-top:8px">
+            <div class="summary-line"><span>Visit</span><b id="sumVisit">—</b></div>
+            <div class="summary-line"><span>Doctor</span><b id="sumDoc">—</b></div>
+            <div class="summary-line"><span>When</span><b id="sumWhen">—</b></div>
+            <div class="summary-line"><span>Consultation fee</span><b id="sumFee">—</b></div>
+            <div class="summary-line" style="border-bottom:0"><span>Clinic</span><b>Jayanagar · 088800 44488</b></div>
+          </div>
+          <div class="note-box" style="margin-top:14px">
+            <b>Next</b>
+            Token + reminder to the patient. No-show? Slot goes to the waitlist.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PATIENTS ================= -->
+    <section class="view" id="view-patients">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">Practice core</p>
+          <h1>Patients</h1>
+          <p class="lede">Search, open a record, prescribe or rebook.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="card card-pad">
+          <div class="field" style="margin-bottom:8px">
+            <label class="f" for="patientSearch">Search by name or condition</label>
+            <input type="search" id="patientSearch" placeholder="Name or condition…" autocomplete="off">
+          </div>
+          <div id="patientList"></div>
+          <p class="sub" id="patientEmpty" style="display:none;padding:14px 0">No patients match that search.</p>
+        </div>
+        <div class="card card-pad" id="patientDetail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ================= SCHEDULE ================= -->
+    <section class="view" id="view-schedule">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">Practice core</p>
+          <h1>Today's schedule</h1>
+          <p class="lede">Check in → consult → done. Overview updates live.</p>
+        </div>
+      </div>
+      <div class="chips" id="schedFilters" style="margin-bottom:14px">
+        <button class="chip sel" data-filter="All">All</button>
+        <button class="chip" data-filter="Booked">Booked</button>
+        <button class="chip" data-filter="Checked in">Checked in</button>
+        <button class="chip" data-filter="In consult">In consult</button>
+        <button class="chip" data-filter="Done">Done</button>
+      </div>
+      <div class="card card-pad"><div id="schedList"></div>
+        <p class="sub" id="schedEmpty" style="display:none;padding:12px 0">Nobody in this state right now.</p>
+      </div>
+    </section>
+
+    <!-- ================= PRESCRIPTION ================= -->
+    <section class="view" id="view-rx">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">Practice core</p>
+          <h1>Prescription</h1>
+          <p class="lede">Edit left, preview right. Copy or download.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="card card-pad">
+          <div class="field">
+            <label class="f" for="rxPatient">Patient</label>
+            <select id="rxPatient"></select>
+          </div>
+          <div class="field">
+            <label class="f" for="rxDx">Diagnosis</label>
+            <input type="text" id="rxDx" value="Knee osteoarthritis" autocomplete="off">
+          </div>
+          <span class="f">Medicines</span>
+          <div id="medRows"></div>
+          <button class="btn small" id="addMed">+ Add medicine</button>
+          <div class="field" style="margin-top:16px">
+            <label class="f" for="rxAdvice">Advice</label>
+            <textarea id="rxAdvice">Ice 15 min, twice daily. Quadriceps exercises. Review in 2 weeks.</textarea>
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="btn primary" id="copyRx">Copy prescription</button>
+            <button class="btn" id="dlRx">Download .txt</button>
+          </div>
+        </div>
+        <div class="card rx-pad" id="rxPreview" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ================= BILLING ================= -->
+    <section class="view" id="view-billing">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">Practice core</p>
+          <h1>Billing</h1>
+          <p class="lede">Adjust, add a service, take payment.</p>
+        </div>
+        <span class="stamp" id="paidStamp">PAID</span>
+      </div>
+      <div class="split">
+        <div class="card card-pad">
+          <div class="field">
+            <label class="f" for="billPatient">Bill for</label>
+            <select id="billPatient"></select>
+          </div>
+          <div id="billItems"></div>
+          <div class="field" style="margin-top:16px">
+            <label class="f" for="addService">Add a service</label>
+            <div style="display:flex;gap:9px">
+              <select id="addService" style="flex:1"></select>
+              <button class="btn" id="addServiceBtn">Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <h2>Invoice summary</h2>
+          <div style="margin-top:8px">
+            <div class="total-line"><span>Subtotal</span><b id="billSub">—</b></div>
+            <div class="total-line"><span>Discount</span><b>₹0</b></div>
+            <div class="total-line grand"><span>Total due</span><span id="billTotal">—</span></div>
+          </div>
+          <div class="field" style="margin-top:16px">
+            <span class="f">Payment method</span>
+            <div class="chips" id="payChips">
+              <button class="chip sel" data-pay="UPI">UPI</button>
+              <button class="chip" data-pay="Card">Card</button>
+              <button class="chip" data-pay="Cash">Cash</button>
+            </div>
+          </div>
+          <button class="btn primary" id="payBtn" style="width:100%">Mark as paid</button>
+          <p class="sub" id="payNote" style="margin-top:10px"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AI FRONT DESK ================= -->
+    <section class="view" id="view-ai">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">Agentic layer</p>
+          <h1>AI front desk</h1>
+          <p class="lede">Patients message in plain language. The agent books, answers, escalates red flags.</p>
+        </div>
+      </div>
+      <div class="chips" id="promptChips" style="margin-bottom:14px">
+        <button class="chip" data-prompt="I need to book an appointment">Book a visit</button>
+        <button class="chip" data-prompt="Knee pain since a week">Knee pain</button>
+        <button class="chip" data-prompt="What are the clinic timings?">Timings</button>
+        <button class="chip" data-prompt="I fell and can't move my leg">Bad fall</button>
+      </div>
+      <div class="split">
+        <div class="card chat">
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+          <form class="chat-form" id="chatForm">
+            <label class="f" for="chatInput" style="position:absolute;left:-9999px">Message the AI front desk</label>
+            <input type="text" id="chatInput" placeholder="Message as a patient would…" autocomplete="off">
+            <button class="btn primary" type="submit">Send</button>
+          </form>
+        </div>
+        <div>
+          <div class="card card-pad" style="margin-bottom:14px">
+            <h2>Triage summary</h2>
+            
+            <div style="margin-top:6px">
+              <div class="triage-line"><span>Intent</span><b id="trIntent">—</b></div>
+              <div class="triage-line"><span>Urgency</span><b id="trUrgency">—</b></div>
+              <div class="triage-line" style="border-bottom:0"><span>Next action</span><b id="trNext">—</b></div>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <h2>Guardrails</h2>
+            <ul class="guard">
+              <li>Never diagnoses — routes to Dr. Aarpith.</li>
+              <li>Red flags → human + emergency guidance, instantly.</li>
+              <li>Refills need doctor approval.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="foot-note">Scripted demo — not medical advice. Nothing is stored.</p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------------- Demo data (all fictional) ---------------- */
+var VISITS = ["Knee pain","Shoulder pain","Sports injury","Joint replacement follow-up","Arthroscopy review"];
+var DOCTOR = {name:"Dr. Aarpith Kamath", fee:600};
+var SLOTS = ["10:00","10:30","11:00","11:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"];
+var TAKEN = {"10:00":1,"10:30":1,"11:00":1,"17:30":1};
+
+var patients = [
+  {id:1,name:"Lakshmi Narayanan",age:71,sex:"F",phone:"98440 88990",cond:"Knee osteoarthritis",last:"1 week ago",pain:"7/10",mobility:"Walker",swelling:"Mild",review:"2 weeks",note:"X-ray: medial joint-space narrowing. Physio + quadriceps strengthening. Review in 2 weeks.",risk:"Watch"},
+  {id:2,name:"Ramesh Gupta",age:64,sex:"M",phone:"98110 22334",cond:"Total knee replacement · 6-week follow-up",last:"2 weeks ago",pain:"3/10",mobility:"Unaided",swelling:"Minimal",review:"6 weeks",note:"Wound healed, knee flexion 105°. Continue physio; X-ray at 3 months.",risk:"Routine"},
+  {id:3,name:"Rohit Shetty",age:28,sex:"M",phone:"98330 66778",cond:"ACL injury · sports",last:"3 days ago",pain:"5/10",mobility:"Crutches",swelling:"Moderate",review:"MRI report",note:"Twisting injury playing football. MRI advised; brace + rest, ice, elevation till report.",risk:"Routine"}
+];
+
+var appointments = [
+  {token:"A-01",time:"10:00",patient:"Ramesh Gupta",reason:"Knee replacement follow-up",status:"Done"},
+  {token:"A-02",time:"10:30",patient:"Lakshmi Narayanan",reason:"Knee pain",status:"In consult"},
+  {token:"A-03",time:"11:00",patient:"Rohit Shetty",reason:"Sports injury · knee",status:"Checked in"},
+  {token:"A-04",time:"17:30",patient:"Meera Nair",reason:"Shoulder pain",status:"Booked"}
+];
+
+var agentActions = [
+  {icon:"i-bell",title:"Reminders for tomorrow",sub:"6 patients · WhatsApp",action:"Approve",doneMsg:"Reminders approved",done:false},
+  {icon:"i-refresh",title:"6-week TKR check-in",sub:"Ramesh Gupta · draft ready",action:"Send",doneMsg:"Follow-up sent to Ramesh Gupta",done:false}
+];
+
+var SERVICES = [
+  {name:"Consultation",price:600},
+  {name:"X-ray (knee)",price:500},
+  {name:"Physiotherapy session",price:700},
+  {name:"Dressing / plaster care",price:300}
+];
+var bill = [
+  {name:"Consultation",price:600,qty:1},
+  {name:"X-ray (knee)",price:500,qty:1}
+];
+var collections = 1800, billPaid = false, payMethod = "UPI";
+
+/* ---------------- Helpers ---------------- */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function inr(n){return "₹" + n.toLocaleString("en-IN")}
+function initials(name){return name.split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase()}
+var toastTimer;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){t.classList.remove("show")}, 2800);
+}
+function statusPill(s){
+  var cls = s==="Done" ? "lime" : s==="In consult" ? "coral" : s==="Checked in" ? "amber" : "teal";
+  return '<span class="pill '+cls+'">'+esc(s)+"</span>";
+}
+
+/* ---------------- Navigation ---------------- */
+function goto(view){
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active", v.id==="view-"+view)});
+  document.querySelectorAll(".nav-btn").forEach(function(b){b.classList.toggle("active", b.dataset.view===view)});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("nav").addEventListener("click",function(e){
+  var b = e.target.closest(".nav-btn"); if(b) goto(b.dataset.view);
+});
+document.querySelectorAll("[data-goto]").forEach(function(el){
+  el.addEventListener("click",function(){goto(el.dataset.goto)});
+});
+
+/* ---------------- Overview ---------------- */
+function renderKpis(){
+  $("kpiAppts").textContent = appointments.length;
+  var done = appointments.filter(function(a){return a.status==="Done"}).length;
+  $("kpiApptsHint").textContent = done + " completed so far";
+  $("kpiWaiting").textContent = appointments.filter(function(a){return a.status==="Checked in"}).length;
+  $("kpiMoney").textContent = inr(collections);
+}
+function renderQueue(){
+  var next = appointments.filter(function(a){return a.status!=="Done"}).slice(0,5);
+  $("queueList").innerHTML = next.length ? next.map(function(a){
+    return '<div class="queue-row"><span class="token">'+esc(a.token)+'</span>'+
+      '<div class="who"><b>'+esc(a.patient)+'</b><span>'+esc(a.time)+' · '+esc(a.reason)+'</span></div>'+
+      statusPill(a.status)+"</div>";
+  }).join("") : '<p class="sub" style="padding:12px 0">Queue cleared. Nice work.</p>';
+}
+function renderAgent(){
+  $("agentList").innerHTML = agentActions.map(function(a,i){
+    return '<div class="agent-row"><div class="agent-ico"><svg><use href="#'+a.icon+'"/></svg></div>'+
+      '<div class="txt"><b>'+esc(a.title)+'</b><span>'+esc(a.sub)+'</span></div>'+
+      (a.done ? '<span class="pill lime">Done</span>'
+              : '<button class="btn small" data-agent="'+i+'">'+esc(a.action)+"</button>")+
+      "</div>";
+  }).join("");
+}
+$("agentList").addEventListener("click",function(e){
+  var b = e.target.closest("[data-agent]"); if(!b) return;
+  var a = agentActions[+b.dataset.agent]; a.done = true;
+  toast(a.doneMsg);
+  $("kpiFollow").textContent = agentActions.filter(function(x){return !x.done}).length;
+  renderAgent();
+});
+function renderChart(){
+  var days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  var vals = [9,11,8,10,12,14,0];
+  var todayIdx = (new Date().getDay() + 6) % 7;
+  var max = Math.max.apply(null, vals);
+  $("weekChart").innerHTML = days.map(function(d,i){
+    var h = vals[i] ? Math.max(6, Math.round(vals[i]/max*100)) : 0;
+    return '<div class="bar-wrap"><span class="val">'+vals[i]+'</span>'+
+      '<div class="bar'+(i===todayIdx?" today":"")+'" style="height:'+h+'%"></div>'+
+      "<small>"+d+(i===todayIdx?" · today":"")+"</small></div>";
+  }).join("");
+}
+
+/* ---------------- Booking ---------------- */
+var bk = {visit:"Knee pain", dayOffset:null, slot:"11:30"};
+function dayLabel(offset){
+  var d = new Date(); d.setDate(d.getDate()+offset);
+  var name = offset===0 ? "Today" : offset===1 ? "Tomorrow" :
+    d.toLocaleDateString("en-IN",{weekday:"short"});
+  return name + " · " + d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+}
+function openDayOffsets(){
+  var out = [], d = new Date();
+  for(var o=0; out.length<3 && o<7; o++){
+    var t = new Date(d); t.setDate(d.getDate()+o);
+    if(t.getDay() !== 0) out.push(o);
+  }
+  return out;
+}
+function firstFree(offset){
+  for(var i=0;i<SLOTS.length;i++){
+    if(!(offset===0 && TAKEN[SLOTS[i]])) return SLOTS[i];
+  }
+  return SLOTS[0];
+}
+function renderBooking(){
+  if(bk.dayOffset === null){ bk.dayOffset = openDayOffsets()[0]; bk.slot = firstFree(bk.dayOffset); }
+  var visitSel = $("visitSelect");
+  if(!visitSel.options.length){
+    VISITS.forEach(function(v){
+      var o=document.createElement("option"); o.value=v; o.textContent=v; visitSel.appendChild(o);
+    });
+  }
+  visitSel.value = bk.visit;
+  $("dayChips").innerHTML = openDayOffsets().map(function(o){
+    return '<button type="button" class="chip'+(bk.dayOffset===o?" sel":"")+'" data-day="'+o+'">'+dayLabel(o)+"</button>";
+  }).join("");
+  function slotGroup(label, slots){
+    return '<span class="slot-group">'+label+"</span>" + slots.map(function(s){
+      var taken = bk.dayOffset===0 && TAKEN[s];
+      return '<button type="button" class="chip'+(bk.slot===s?" sel":"")+'" data-slot="'+s+'"'+(taken?" disabled":"")+">"+s+"</button>";
+    }).join("");
+  }
+  $("slotChips").innerHTML = slotGroup("Morning · 10am–12pm", SLOTS.slice(0,4)) +
+                             slotGroup("Evening · 5–9pm", SLOTS.slice(4));
+  $("sumVisit").textContent = bk.visit;
+  $("sumDoc").textContent = DOCTOR.name;
+  $("sumWhen").textContent = dayLabel(bk.dayOffset) + ", " + bk.slot;
+  $("sumFee").textContent = inr(DOCTOR.fee);
+}
+$("visitSelect").addEventListener("change",function(){
+  bk.visit = this.value; renderBooking();
+});
+$("dayChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-day]"); if(!b) return;
+  bk.dayOffset = +b.dataset.day;
+  if(bk.dayOffset===0 && TAKEN[bk.slot]) bk.slot = firstFree(0);
+  renderBooking();
+});
+$("slotChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-slot]"); if(!b || b.disabled) return;
+  bk.slot = b.dataset.slot; renderBooking();
+});
+$("confirmBook").addEventListener("click",function(){
+  var name = $("bkName").value.trim(), phone = $("bkPhone").value.trim(), reason = $("bkReason").value.trim();
+  if(!name){ toast("Please add the patient's name"); $("bkName").focus(); return; }
+  if(phone.replace(/\D/g,"").length < 10){ toast("Please add a valid 10-digit mobile number"); $("bkPhone").focus(); return; }
+  var token = "A-" + String(appointments.length + 1).padStart(2,"0");
+  appointments.push({token:token,time:bk.slot,patient:name,
+    reason:reason || bk.visit,status:"Booked"});
+  appointments.sort(function(a,b){return a.time < b.time ? -1 : 1});
+  if(!patients.some(function(p){return p.name.toLowerCase()===name.toLowerCase()})){
+    patients.unshift({id:Date.now(),name:name,age:"—",sex:"—",phone:phone,cond:reason||"New patient",
+      last:"Just booked",pain:"—",mobility:"—",swelling:"—",review:"—",
+      note:"New registration from online booking. Intake form sent to "+phone+".",risk:"New"});
+    renderPatients(); fillPatientSelects();
+  }
+  var s = $("bookSuccess");
+  s.innerHTML = "<h3>Booked — token "+esc(token)+"</h3>"+
+    "<p>"+esc(name)+" with "+esc(DOCTOR.name)+", "+esc(dayLabel(bk.dayOffset))+" at "+esc(bk.slot)+
+    ". A reminder will go to "+esc(phone)+".</p>"+
+    '<div class="row"><button class="btn small primary" id="seeSched">See it in the schedule</button>'+
+    '<button class="btn small" id="bookAnother">Book another</button></div>';
+  s.classList.add("show");
+  $("seeSched").addEventListener("click",function(){goto("schedule")});
+  $("bookAnother").addEventListener("click",function(){s.classList.remove("show")});
+  renderQueue(); renderSchedule(); renderKpis();
+  toast("Appointment booked · token " + token);
+  s.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+/* ---------------- Patients ---------------- */
+var selectedPatient = patients[0];
+function renderPatients(){
+  var q = ($("patientSearch").value || "").toLowerCase();
+  var list = patients.filter(function(p){
+    return p.name.toLowerCase().indexOf(q) > -1 || p.cond.toLowerCase().indexOf(q) > -1;
+  });
+  $("patientEmpty").style.display = list.length ? "none" : "block";
+  $("patientList").innerHTML = list.map(function(p){
+    return '<button class="patient-row'+(p===selectedPatient?" sel":"")+'" data-patient="'+p.id+'">'+
+      '<span class="avatar" aria-hidden="true">'+initials(p.name)+"</span>"+
+      '<span class="who"><b>'+esc(p.name)+'</b><span>'+esc(p.age)+(p.sex!=="—"?" "+esc(p.sex):"")+" · "+esc(p.cond)+"</span></span>"+
+      (p.risk==="Watch" ? '<span class="pill amber">Watch</span>' :
+       p.risk==="New" ? '<span class="pill coral">New</span>' : "")+
+      "</button>";
+  }).join("");
+  renderPatientDetail();
+}
+function renderPatientDetail(){
+  var p = selectedPatient;
+  $("patientDetail").innerHTML =
+    '<div style="display:flex;gap:12px;align-items:center"><span class="avatar" style="width:48px;height:48px;flex-basis:48px;font-size:16px" aria-hidden="true">'+initials(p.name)+"</span>"+
+    "<div><h2>"+esc(p.name)+"</h2><p class='sub'>"+esc(p.age)+(p.sex!=="—"?" · "+esc(p.sex):"")+" · "+esc(p.phone)+" · Last visit "+esc(p.last)+"</p></div></div>"+
+    '<p style="margin:14px 0 0"><span class="pill teal">'+esc(p.cond)+"</span></p>"+
+    '<div class="vitals">'+
+      '<div class="vital"><b>'+esc(p.pain)+"</b><span>Pain</span></div>"+
+      '<div class="vital"><b>'+esc(p.mobility)+"</b><span>Mobility</span></div>"+
+      '<div class="vital"><b>'+esc(p.swelling)+"</b><span>Swelling</span></div>"+
+      '<div class="vital"><b>'+esc(p.review)+"</b><span>Next review</span></div>"+
+    "</div>"+
+    '<div class="note-box"><b>Last consultation note</b>'+esc(p.note)+"</div>"+
+    '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:15px">'+
+      '<button class="btn primary small" id="pdRx">Write prescription</button>'+
+      '<button class="btn small" id="pdBook">Book follow-up</button>'+
+    "</div>";
+  $("pdRx").addEventListener("click",function(){
+    $("rxPatient").value = p.name; renderRx(); goto("rx");
+  });
+  $("pdBook").addEventListener("click",function(){
+    $("bkName").value = p.name; $("bkPhone").value = p.phone;
+    $("bkReason").value = "Follow-up: " + p.cond; goto("book");
+    toast("Follow-up pre-filled for " + p.name);
+  });
+}
+$("patientList").addEventListener("click",function(e){
+  var b = e.target.closest("[data-patient]"); if(!b) return;
+  selectedPatient = patients.find(function(p){return p.id === +b.dataset.patient}) || selectedPatient;
+  renderPatients();
+});
+$("patientSearch").addEventListener("input",renderPatients);
+
+/* ---------------- Schedule ---------------- */
+var schedFilter = "All";
+var NEXT = {"Booked":["Checked in","Check in"],"Checked in":["In consult","Start consult"],"In consult":["Done","Mark done"]};
+function renderSchedule(){
+  var list = appointments.filter(function(a){return schedFilter==="All" || a.status===schedFilter});
+  $("schedEmpty").style.display = list.length ? "none" : "block";
+  $("schedList").innerHTML = list.map(function(a){
+    var idx = appointments.indexOf(a);
+    var next = NEXT[a.status];
+    return '<div class="sched-row"><div class="time">'+esc(a.time)+"<span>"+esc(a.token)+"</span></div>"+
+      '<div class="who"><b>'+esc(a.patient)+'</b><span>'+esc(a.reason)+"</span></div>"+
+      statusPill(a.status)+
+      (next ? '<button class="btn small" data-advance="'+idx+'">'+next[1]+"</button>" : "<span></span>")+
+      "</div>";
+  }).join("");
+}
+$("schedList").addEventListener("click",function(e){
+  var b = e.target.closest("[data-advance]"); if(!b) return;
+  var a = appointments[+b.dataset.advance];
+  a.status = NEXT[a.status][0];
+  toast(a.patient + " → " + a.status);
+  renderSchedule(); renderQueue(); renderKpis();
+});
+$("schedFilters").addEventListener("click",function(e){
+  var b = e.target.closest("[data-filter]"); if(!b) return;
+  schedFilter = b.dataset.filter;
+  document.querySelectorAll("#schedFilters .chip").forEach(function(c){
+    c.classList.toggle("sel", c===b);
+  });
+  renderSchedule();
+});
+
+/* ---------------- Prescription ---------------- */
+var meds = [
+  {name:"Paracetamol 650mg",dose:"1 tablet",freq:"SOS (as needed)",days:"5"},
+  {name:"Diclofenac gel",dose:"Apply to knee",freq:"Twice a day",days:"14"}
+];
+var FREQS = ["Once a day","Twice a day","Three times a day","At night","Before breakfast","SOS (as needed)"];
+function fillPatientSelects(){
+  ["rxPatient","billPatient"].forEach(function(id){
+    var sel = $(id), cur = sel.value;
+    sel.innerHTML = patients.map(function(p){
+      return '<option value="'+esc(p.name)+'">'+esc(p.name)+"</option>";
+    }).join("");
+    if(cur) sel.value = cur;
+  });
+}
+function renderMeds(){
+  $("medRows").innerHTML = meds.map(function(m,i){
+    return '<div class="med-row">'+
+      '<input type="text" data-med="'+i+'" data-k="name" value="'+esc(m.name)+'" aria-label="Medicine name">'+
+      '<input type="text" data-med="'+i+'" data-k="dose" value="'+esc(m.dose)+'" aria-label="Dose">'+
+      '<select data-med="'+i+'" data-k="freq" aria-label="Frequency">'+
+        FREQS.map(function(f){return '<option'+(f===m.freq?" selected":"")+">"+f+"</option>"}).join("")+
+      "</select>"+
+      '<input type="number" min="1" max="90" data-med="'+i+'" data-k="days" value="'+esc(m.days)+'" aria-label="Days">'+
+      '<button class="btn rm" data-rm="'+i+'" aria-label="Remove medicine">×</button>'+
+    "</div>";
+  }).join("");
+}
+function rxText(){
+  var lines = [
+    "Aarpith Speciality Clinic — Orthopaedics",
+    "203, 2nd Floor, Lucky Paradise, Opp ICICI Bank, 8th F Main Rd, 22nd Cross Rd, Jayanagar 3rd Block, Bengaluru 560011",
+    "Mon–Sat 10am–12pm · 5–9pm · 088800 44488",
+    "Dr. Aarpith Kamath, M.S. Orthopaedic Surgeon",
+    "",
+    "Patient: " + $("rxPatient").value,
+    "Date: " + new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}),
+    "Diagnosis: " + $("rxDx").value,
+    "",
+    "Rx"
+  ];
+  meds.forEach(function(m,i){
+    lines.push((i+1)+". "+m.name+" — "+m.dose+", "+m.freq.toLowerCase()+", for "+m.days+" days");
+  });
+  lines.push("", "Advice: " + $("rxAdvice").value, "", "— Dr. Aarpith Kamath");
+  return lines.join("\n");
+}
+function renderRx(){
+  var p = patients.find(function(x){return x.name === $("rxPatient").value}) || patients[0];
+  $("rxPreview").innerHTML =
+    '<div class="rx-head"><div><b>Aarpith Speciality Clinic</b><span>203, 2nd Floor, Lucky Paradise, Opp ICICI Bank, 8th F Main Rd, 22nd Cross Rd, Jayanagar 3rd Block, Bengaluru 560011</span><span>Mon–Sat 10am–12pm · 5–9pm · 088800 44488</span></div>'+
+    "<div style='text-align:right'><b style='font-size:15px'>Dr. Aarpith Kamath</b><span>M.S. Orthopaedic Surgeon</span></div></div>"+
+    '<div class="summary-line"><span>Patient</span><b>'+esc(p.name)+(p.age!=="—"?" · "+esc(p.age)+" "+esc(p.sex):"")+"</b></div>"+
+    '<div class="summary-line"><span>Date</span><b>'+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"</b></div>"+
+    '<div class="summary-line"><span>Diagnosis</span><b>'+esc($("rxDx").value || "—")+"</b></div>"+
+    '<div class="rx-sym">℞</div>'+
+    '<ol class="rx-list">'+meds.map(function(m){
+      return "<li><b>"+esc(m.name)+"</b><small>"+esc(m.dose)+" · "+esc(m.freq)+" · "+esc(m.days)+" days</small></li>";
+    }).join("")+"</ol>"+
+    '<div class="note-box" style="margin-top:14px"><b>Advice</b>'+esc($("rxAdvice").value)+"</div>"+
+    '<div class="rx-sign"><span>Aarpith Speciality Clinic</span><span class="sig">A. Kamath</span></div>';
+}
+$("medRows").addEventListener("input",function(e){
+  var el = e.target.closest("[data-med]"); if(!el) return;
+  meds[+el.dataset.med][el.dataset.k] = el.value; renderRx();
+});
+$("medRows").addEventListener("click",function(e){
+  var b = e.target.closest("[data-rm]"); if(!b) return;
+  if(meds.length===1){ toast("A prescription needs at least one medicine"); return; }
+  meds.splice(+b.dataset.rm,1); renderMeds(); renderRx();
+});
+$("addMed").addEventListener("click",function(){
+  meds.push({name:"",dose:"1 tablet",freq:"Twice a day",days:"5"});
+  renderMeds(); renderRx();
+  var inputs = $("medRows").querySelectorAll('[data-k="name"]');
+  inputs[inputs.length-1].focus();
+});
+["rxPatient","rxDx","rxAdvice"].forEach(function(id){
+  $(id).addEventListener("input",renderRx);
+  $(id).addEventListener("change",renderRx);
+});
+$("copyRx").addEventListener("click",function(){
+  var text = rxText();
+  function done(){toast("Prescription copied — paste it anywhere")}
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  } else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy");done()}catch(e){toast("Copy not available here — use Download")}
+    ta.remove();
+  }
+});
+$("dlRx").addEventListener("click",function(){
+  var blob = new Blob([rxText()],{type:"text/plain"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "prescription-" + $("rxPatient").value.replace(/\s+/g,"-").toLowerCase() + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("Prescription downloaded");
+});
+
+/* ---------------- Billing ---------------- */
+function billTotal(){return bill.reduce(function(s,i){return s + i.price*i.qty},0)}
+function renderBill(){
+  $("billItems").innerHTML = bill.map(function(item,i){
+    return '<div class="bill-row"><div><b>'+esc(item.name)+"</b><small>"+inr(item.price)+" each</small></div>"+
+      '<div class="qty"><button class="btn" data-qty="'+i+'" data-d="-1" aria-label="Reduce quantity">−</button>'+
+      "<b>"+item.qty+"</b>"+
+      '<button class="btn" data-qty="'+i+'" data-d="1" aria-label="Increase quantity">+</button></div>'+
+      '<div class="amt">'+inr(item.price*item.qty)+"</div></div>";
+  }).join("");
+  $("billSub").textContent = inr(billTotal());
+  $("billTotal").textContent = inr(billTotal());
+  $("paidStamp").classList.toggle("show", billPaid);
+  $("payBtn").textContent = billPaid ? "Paid via " + payMethod + " ✓" : "Mark as paid";
+  $("payBtn").disabled = billPaid;
+}
+$("billItems").addEventListener("click",function(e){
+  var b = e.target.closest("[data-qty]"); if(!b) return;
+  var item = bill[+b.dataset.qty];
+  item.qty = Math.max(0, item.qty + (+b.dataset.d));
+  if(item.qty===0) bill.splice(+b.dataset.qty,1);
+  renderBill();
+});
+$("addServiceBtn").addEventListener("click",function(){
+  var s = SERVICES[+$("addService").value];
+  var existing = bill.find(function(i){return i.name===s.name});
+  if(existing) existing.qty++; else bill.push({name:s.name,price:s.price,qty:1});
+  renderBill(); toast(s.name + " added to invoice");
+});
+$("payChips").addEventListener("click",function(e){
+  var b = e.target.closest("[data-pay]"); if(!b) return;
+  payMethod = b.dataset.pay;
+  document.querySelectorAll("#payChips .chip").forEach(function(c){c.classList.toggle("sel",c===b)});
+});
+$("payBtn").addEventListener("click",function(){
+  if(billPaid || billTotal()===0) return;
+  billPaid = true; collections += billTotal();
+  $("payNote").textContent = "Receipt sent to " + $("billPatient").value + " on WhatsApp. (Demo.)";
+  renderBill(); renderKpis();
+  toast("Paid " + inr(billTotal()) + " via " + payMethod);
+});
+
+/* ---------------- AI front desk ---------------- */
+function addMsg(text, who, action){
+  var log = $("chatLog");
+  var div = document.createElement("div");
+  div.className = "msg " + who;
+  div.textContent = text;
+  if(action){
+    var wrap = document.createElement("div"); wrap.className = "act";
+    var btn = document.createElement("button"); btn.className = "btn small primary";
+    btn.textContent = action.label;
+    btn.addEventListener("click",action.fn);
+    wrap.appendChild(btn); div.appendChild(wrap);
+  }
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+function setTriage(intent, urgency, next){
+  $("trIntent").textContent = intent;
+  $("trUrgency").textContent = urgency;
+  $("trNext").textContent = next;
+}
+function botReply(raw){
+  var t = raw.toLowerCase();
+  var typing = addMsg("", "bot"); typing.classList.add("typing");
+  typing.innerHTML = "<i></i><i></i><i></i>";
+  setTimeout(function(){
+    typing.remove();
+    if(/chest pain|breath|bleeding|unconscious|faint|can't move|cannot move|deform|numb/.test(t)){
+      setTriage("Red-flag symptom","URGENT","Escalate to human now");
+      addMsg("That needs urgent care — call 112 or go to the nearest emergency department now. Don't put weight on the injured leg.\n\nI've alerted Dr. Aarpith and the front desk (088800 44488).", "bot alert");
+    } else if(/knee|shoulder|joint|back|sprain|fracture|swell|stiff|pain|injur|acl|sports/.test(t)){
+      setTriage("Symptom report","Routine — see doctor","Offer earliest slot");
+      var off = openDayOffsets()[0], slot = firstFree(off);
+      var when = off===0 ? "today at " + slot : dayLabel(off) + " at " + slot;
+      addMsg("Sorry to hear that. I can't diagnose, but Dr. Aarpith can see you " + when + ". Rest the joint; ice if it's swollen.\n\nSevere pain, deformity or numbness → emergency (112).", "bot",
+        {label:"Book " + when + " →", fn:function(){ bk.dayOffset=off; bk.slot=slot; $("bkReason").value=raw; renderBooking(); goto("book"); }});
+    } else if(/refill|medicine|tablet|prescription|repeat/.test(t)){
+      setTriage("Refill request","Routine","Doctor approval needed");
+      addMsg("Sent to Dr. Aarpith for approval — refills always need his sign-off. You'll get a message once approved.", "bot");
+    } else if(/timing|hours|open|close|when/.test(t)){
+      setTriage("Clinic information","—","Answered");
+      addMsg("Mon–Sat, 10am–12pm and 5–9pm. Sunday closed.\n\nWant me to book you in?", "bot",
+        {label:"Book a visit →", fn:function(){goto("book")}});
+    } else if(/where|address|direction|location|reach/.test(t)){
+      setTriage("Clinic information","—","Answered");
+      addMsg("203, 2nd Floor, Lucky Paradise, Opp ICICI Bank, 8th F Main Rd, 22nd Cross Rd, Jayanagar 3rd Block, Bengaluru 560011.\n\nPhone: 088800 44488.", "bot",
+        {label:"Open in Maps →", fn:function(){window.open("https://maps.app.goo.gl/FPwBunMKaGqwzUUL8","_blank","noopener")}});
+    } else if(/book|appointment|visit|doctor|slot/.test(t)){
+      setTriage("Booking","Routine","Collect visit type + slot");
+      addMsg("Sure — knee, shoulder, sports injury, or a joint-replacement follow-up? Or pick a slot yourself:", "bot",
+        {label:"Open booking →", fn:function(){goto("book")}});
+    } else if(/report|x-ray|xray|mri|scan|result/.test(t)){
+      setTriage("Report enquiry","Routine","Route to front desk");
+      addMsg("Reports are shared on WhatsApp once ready; Dr. Aarpith reviews them the same day. Which test are you waiting on?", "bot");
+    } else if(/fee|cost|price|charge/.test(t)){
+      setTriage("Fee enquiry","—","Answered");
+      addMsg("Consultation is ₹600. X-ray and physiotherapy are billed separately, with an itemised invoice.", "bot");
+    } else if(/^(hi|hello|hey|namaste)/.test(t)){
+      setTriage("Greeting","—","Offer help");
+      addMsg("Namaste! Aarpith Speciality Clinic front desk. I can book a visit, arrange a refill, or share timings and directions.", "bot");
+    } else {
+      setTriage("General enquiry","Routine","Clarify / route to staff");
+      addMsg("I can help with bookings, refills, timings and directions — anything else goes to the front-desk team. Tell me a little more?", "bot");
+    }
+  }, 750);
+}
+$("chatForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v = $("chatInput").value.trim(); if(!v) return;
+  $("chatInput").value = "";
+  addMsg(v,"me"); botReply(v);
+});
+$("promptChips").addEventListener("click",function(e){
+  var b = e.target.closest("[data-prompt]"); if(!b) return;
+  addMsg(b.dataset.prompt,"me"); botReply(b.dataset.prompt);
+});
+
+/* ---------------- Init ---------------- */
+$("todayLine").textContent = new Date().toLocaleDateString("en-IN",
+  {weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("addService").innerHTML = SERVICES.map(function(s,i){
+  return '<option value="'+i+'">'+esc(s.name)+" · "+inr(s.price)+"</option>";
+}).join("");
+fillPatientSelects();
+renderBooking();
+renderPatients();
+renderSchedule();
+renderQueue();
+renderAgent();
+renderChart();
+renderKpis();
+renderMeds();
+renderRx();
+renderBill();
+addMsg("Namaste! Aarpith Speciality Clinic front desk. Book a visit, arrange a refill, or ask about timings — try a suggestion above.","bot");
+setTriage("—","—","Waiting for a message");
+</script>
+</body>
+</html>

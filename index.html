@@ -486,14 +486,17 @@ footer.site .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:
     <div class="signup">
       <h2>Get the free 3-part <em>Interview to Leader</em> series</h2>
       <p>Three concise emails: the resume that gets callbacks, the interview loop decoded, and how engineers actually grow into leaders. Free, plain-spoken, and written from real experience on 50+ hiring &amp; promotion committees.</p>
-      <form class="signup-form" id="signup-form" novalidate>
-        <input type="text" id="s-name" placeholder="Your name (optional)" autocomplete="name" aria-label="Your name">
-        <input type="email" id="s-email" placeholder="Your email" autocomplete="email" aria-label="Your email" required aria-describedby="s-err">
+      <form class="signup-form" id="signup-form" method="POST" action="https://df497f9a.sibforms.com/serve/MUIFAIDCxX3ExvUWQsLectkulOwly7wyvgj_gAN_H1YZAtPgtb9b3dK7IZhyl27Xb8W3iSOR-qC4pWihWsaL1sUB77QFvtaG8yT7GLWu4Y738BZjtAChhLZsNGk5P4-_GRlAym5BbOuBSu2F3PFzZDGbrkxpX2LH2yajZ3VsL9cP10i8vANvP7rfGrlO-OPr_1W1lRW5IhEUxC0mWA==" target="brevo-signup-frame" novalidate>
+        <input type="text" id="s-name" name="FIRSTNAME" placeholder="First name (optional)" autocomplete="given-name" aria-label="First name">
+        <input type="email" id="s-email" name="EMAIL" placeholder="Your email" autocomplete="email" aria-label="Your email" required aria-describedby="s-err">
+        <input type="text" name="email_address_check" value="" class="input--hidden" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="locale" value="en">
         <div class="form-err" id="s-err" role="alert"></div>
         <button class="btn btn-primary" type="submit">Send me the series</button>
       </form>
       <div class="signup-ok" id="signup-ok" role="status"></div>
-      <p class="preview-note">Heads-up: this page is a pre-launch preview and isn't connected to an email provider yet — your signup is saved in this browser only, and nothing is sent anywhere right now. When the series launches, everyone on the list gets part 1 first.</p>
+      <p class="preview-note">No spam. Unsubscribe anytime. When the series launches, everyone on the list gets part 1 first.</p>
+      <iframe name="brevo-signup-frame" title="LeadLoop signup" style="display:none" aria-hidden="true"></iframe>
     </div>
   </div>
 </section>
@@ -554,9 +557,11 @@ footer.site .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:
     <div class="coach-box" id="coach-form-wrap">
       <h3 style="margin:0 0 8px">Join the first-cohort waitlist</h3>
       <p class="sec-sub" style="margin-bottom:20px">I'm forming the first coaching cohort now. Format and pricing are still being finalized — the waitlist gets first access and a say in what gets built. No payment, no commitment.</p>
-      <form class="coach-form" id="coach-form" novalidate>
-        <input type="text" id="c-name" placeholder="Your name (optional)" autocomplete="name" aria-label="Your name">
-        <input type="email" id="c-email" placeholder="Your email" autocomplete="email" aria-label="Your email" required aria-describedby="c-err">
+      <form class="coach-form" id="coach-form" method="POST" action="https://df497f9a.sibforms.com/serve/MUIFAIDCxX3ExvUWQsLectkulOwly7wyvgj_gAN_H1YZAtPgtb9b3dK7IZhyl27Xb8W3iSOR-qC4pWihWsaL1sUB77QFvtaG8yT7GLWu4Y738BZjtAChhLZsNGk5P4-_GRlAym5BbOuBSu2F3PFzZDGbrkxpX2LH2yajZ3VsL9cP10i8vANvP7rfGrlO-OPr_1W1lRW5IhEUxC0mWA==" target="brevo-coach-frame" novalidate>
+        <input type="text" id="c-name" name="FIRSTNAME" placeholder="First name (optional)" autocomplete="given-name" aria-label="First name">
+        <input type="email" id="c-email" name="EMAIL" placeholder="Your email" autocomplete="email" aria-label="Your email" required aria-describedby="c-err">
+        <input type="text" name="email_address_check" value="" class="input--hidden" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="locale" value="en">
         <select id="c-track" aria-label="Coaching track">
           <option value="not sure">Not sure yet — help me decide</option>
           <option value="interview">Track 1 — Interview preparation</option>
@@ -567,7 +572,8 @@ footer.site .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:
         <button class="btn btn-primary" type="submit">Join the waitlist</button>
       </form>
       <div class="coach-ok" id="coach-ok" role="status"></div>
-      <p class="preview-note">Same heads-up as above: this is a pre-launch preview with no email provider connected yet, so the waitlist is saved in this browser only for now.</p>
+      <p class="preview-note">Joining adds you to the LeadLoop list — first-cohort details go there first. No spam, unsubscribe anytime.</p>
+      <iframe name="brevo-coach-frame" title="LeadLoop waitlist signup" style="display:none" aria-hidden="true"></iframe>
     </div>
   </div>
 </section>
@@ -713,6 +719,7 @@ footer.site .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:
     <span>© 2026 LeadLoop. Built by Kamath.</span>
     <span>Free resume builder · Free email series · Interview &amp; leadership coaching</span>
     <span>Privacy: your resume never leaves your browser · anonymous visit counts only, no cookies</span>
+    <span>LeadLoop is part of <a href="https://agentowl.org">Agent Owl</a></span>
   </div>
 </footer>
 </div><!-- /#app -->
@@ -1506,21 +1513,7 @@ function applySugg(i){
   trackEvent("JD suggestion applied");
 }
 
-/* ---------- signups (localStorage only, never sent anywhere) ---------- */
-var LS_KEY="leadloop_signups_v1";
-function loadSignups(){
-  try{ var v=JSON.parse(localStorage.getItem(LS_KEY)||"[]"); return Array.isArray(v)?v:[]; }
-  catch(e){ return []; }
-}
-function saveSignups(rows){ try{ localStorage.setItem(LS_KEY,JSON.stringify(rows)); }catch(e){} }
-
-/* ---------- coaching waitlist (localStorage only, never sent anywhere) ---------- */
-var COACH_KEY="leadloop_coaching_v1";
-function loadCoach(){
-  try{ var v=JSON.parse(localStorage.getItem(COACH_KEY)||"[]"); return Array.isArray(v)?v:[]; }
-  catch(e){ return []; }
-}
-function saveCoach(rows){ try{ localStorage.setItem(COACH_KEY,JSON.stringify(rows)); }catch(e){} }
+/* ---------- signups: Brevo POST (see form action); no localStorage ---------- */
 
 /* ---------- sample data ---------- */
 function loadSample(){
@@ -1632,19 +1625,13 @@ document.addEventListener("DOMContentLoaded",function(){
   });
 
   document.getElementById("signup-form").addEventListener("submit",function(ev){
-    ev.preventDefault();
-    var name=document.getElementById("s-name").value.trim();
     var email=document.getElementById("s-email").value.trim();
-    if(!validateEmail(email)){ formError("s-email","s-err","Please enter a valid email address — e.g. you@example.com."); return; }
+    if(!validateEmail(email)){ ev.preventDefault(); formError("s-email","s-err","Please enter a valid email address — e.g. you@example.com."); return; }
     formError("s-email","s-err",null);
-    var rows=loadSignups();
-    var already=rows.some(function(r){return r.email.toLowerCase()===email.toLowerCase();});
-    if(!already){ rows.push({name:name,email:email,ts:new Date().toISOString()}); saveSignups(rows); }
+    /* Native POST to Brevo (target iframe) proceeds; no localStorage. */
     trackEvent("Email signup");
     var ok=document.getElementById("signup-ok");
-    ok.innerHTML=(already
-      ? "This email is already on the list — you're all set."
-      : "You're on the list — <strong>"+escapeHtml(email)+"</strong>.")+
+    ok.innerHTML="You're on the list — <strong>"+escapeHtml(email)+"</strong>."+
       " The 3-part series starts sending at launch; part 1 will land in your inbox first."+
       ' <button type="button" class="linklike" id="signup-change">Use a different email</button>'+
       '<div class="share-nudge" id="share-nudge"><span>Know someone job hunting?</span>'+
@@ -1671,21 +1658,13 @@ document.addEventListener("DOMContentLoaded",function(){
   document.getElementById("s-email").addEventListener("input",function(){ formError("s-email","s-err",null); });
 
   document.getElementById("coach-form").addEventListener("submit",function(ev){
-    ev.preventDefault();
-    var name=document.getElementById("c-name").value.trim();
     var email=document.getElementById("c-email").value.trim();
-    var track=document.getElementById("c-track").value;
-    var challenge=document.getElementById("c-challenge").value.trim();
-    if(!validateEmail(email)){ formError("c-email","c-err","Please enter a valid email address — e.g. you@example.com."); return; }
+    if(!validateEmail(email)){ ev.preventDefault(); formError("c-email","c-err","Please enter a valid email address — e.g. you@example.com."); return; }
     formError("c-email","c-err",null);
-    var rows=loadCoach();
-    var already=rows.some(function(r){return r.email.toLowerCase()===email.toLowerCase();});
-    if(!already){ rows.push({name:name,email:email,track:track,challenge:challenge,ts:new Date().toISOString()}); saveCoach(rows); }
+    /* Native POST to Brevo (target iframe) proceeds; no localStorage. */
     trackEvent("Coaching waitlist");
     var ok=document.getElementById("coach-ok");
-    ok.innerHTML=(already
-      ? "This email is already on the waitlist — you're all set."
-      : "You're on the waitlist — <strong>"+escapeHtml(email)+"</strong>.")+
+    ok.innerHTML="You're on the waitlist — <strong>"+escapeHtml(email)+"</strong>."+
       " First-cohort details (format + pricing) go to the waitlist first."+
       ' <button type="button" class="linklike" id="coach-change">Use a different email</button>';
     ok.style.display="block";
